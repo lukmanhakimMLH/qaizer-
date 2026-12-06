@@ -113,7 +113,7 @@ function contestProgress(c, C){
 const bar = (p, color='var(--S)') => `<div class="progress" style="height:10px;margin:4px 0"><div style="width:${Math.max(0,Math.min(100,p))}%;background:${color}"></div></div>`;
 const colorFor = p => p>=100 ? 'var(--S)' : p>=70 ? 'var(--I)' : 'var(--D)';
 function tabs(active){
-  const t = [['','📊','Utama'],['bulan','🗓','Bulanan'],['p100','👥','P100'],['pasukan','🌳','Pasukan'],['contest','🏆','Contest'],['borang','📄','Borang'],['tetapan','⚙︎','Tetapan']];
+  const t = [['','📊','Utama'],['bulan','🗓','Bulanan'],['pelanggan','👤','Pelanggan'],['p100','👥','P100'],['pasukan','🌳','Pasukan'],['contest','🏆','Contest'],['borang','📄','Borang'],['tetapan','⚙︎','Tetapan']];
   return `<div class="tabs">${t.map(([k,i,l])=>`<button class="${active===k?'on':''}" onclick="go('#/apa${k?'/'+k:''}')"><span>${i}</span>${l}</button>`).join('')}</div>`;
 }
 function needSetup(){ return !S.me.profile?.nama || !yearOf(S.me).goal; }

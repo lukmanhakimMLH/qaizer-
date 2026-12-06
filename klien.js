@@ -302,7 +302,7 @@ function vWish(key){
 }
 
 /* ---------- senarai semua pelanggan ---------- */
-const switchHTML = on => `<div class="seg" style="margin-bottom:10px">
+const switchHTML = on => ''; const _oldSwitch = on => `<div class="seg" style="margin-bottom:10px">
   <button class="${on==='bulan'?'on':''}" onclick="go('#/apa/bulan')">🗓 Ikut bulan</button>
   <button class="${on==='semua'?'on':''}" onclick="go('#/apa/pelanggan')">👤 Semua pelanggan</button></div>`;
 let cari = '', tapis = '';
@@ -314,7 +314,7 @@ function semuaPelanggan(doc){
 function vPelanggan(){
   const h=H(), all = semuaPelanggan(h.S.me);
   const ST = {pledge:'Pledge', fu:'Follow-up', closed:'Closed'};
-  $('#app').innerHTML = h.tabs('bulan') + switchHTML('semua') + `
+  $('#app').innerHTML = h.tabs('pelanggan') + `<h2>👤 Senarai Pelanggan</h2>
     <input id="cari" placeholder="🔍 Cari nama / IC / telefon / no polisi" value="${esc(cari)}" style="margin-bottom:8px">
     <div class="seg" id="tp" style="margin-bottom:10px">${[['','Semua'],['closed','Closed'],['fu','Follow-up'],['pledge','Pledge']].map(([k,t])=>`<button data-v="${k}" class="${tapis===k?'on':''}">${t} (${k?all.filter(o=>(o.e.status||'pledge')===k).length:all.length})</button>`).join('')}</div>
     <div id="pl"></div>
