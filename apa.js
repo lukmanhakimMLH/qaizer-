@@ -194,7 +194,7 @@ function vBorang(){
 function vBulan(m){
   m = +m || CUR_M;
   const C = calc(S.me), r = C.rows[m-1];
-  $('#app').innerHTML = tabs('bulan') + `
+  $('#app').innerHTML = tabs('bulan') + KLIEN.switchHTML('bulan') + `
     <div class="row" style="margin-bottom:8px">
       <button class="btn-sm" ${m<=1?'disabled':''} onclick="go('#/apa/bulan/${m-1}')">‹</button>
       <h2 class="grow" style="text-align:center;margin:0">${BULAN[m-1]} ${YEAR}</h2>
@@ -494,6 +494,7 @@ const APA = window.APA = {
     if(a==='due') return KLIEN.vDue();
     if(a==='hari-jadi') return KLIEN.vHariJadi();
     if(a==='hb') return KLIEN.vWish(b);
+    if(a==='pelanggan') return KLIEN.vPelanggan();
     if(a==='p100') return b ? vP100Form(b) : vP100();
     if(a==='contest') return vContest();
     if(a==='tetapan') return vTetapan();

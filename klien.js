@@ -301,5 +301,41 @@ function vWish(key){
   $('#wa').addEventListener('click', () => { S.me.wished = {...(S.me.wished||{}), [o.key]: o.next.getFullYear()}; h.save(); });
 }
 
-window.KLIEN = { vKes, vDue, dueHTML, open, dues, PRODUK, POTONGAN, bdayHTML, vHariJadi, vWish, birthdays };
+/* ---------- senarai semua pelanggan ---------- */
+const switchHTML = on => `<div class="seg" style="margin-bottom:10px">
+  <button class="${on==='bulan'?'on':''}" onclick="go('#/apa/bulan')">🗓 Ikut bulan</button>
+  <button class="${on==='semua'?'on':''}" onclick="go('#/apa/pelanggan')">👤 Semua pelanggan</button></div>`;
+let cari = '', tapis = '';
+function semuaPelanggan(doc){
+  const out=[];
+  for(const [y, Y] of Object.entries(doc?.years||{})) for(const [m, list] of Object.entries(Y.months||{})) for(const e of list||[]) out.push({e, y:+y, m:+m});
+  return out.sort((a,b)=>b.y-a.y || b.m-a.m || String(a.e.nama).localeCompare(String(b.e.nama)));
+}
+function vPelanggan(){
+  const h=H(), all = semuaPelanggan(h.S.me);
+  const ST = {pledge:'Pledge', fu:'Follow-up', closed:'Closed'};
+  $('#app').innerHTML = h.tabs('bulan') + switchHTML('semua') + `
+    <input id="cari" placeholder="🔍 Cari nama / IC / telefon / no polisi" value="${esc(cari)}" style="margin-bottom:8px">
+    <div class="seg" id="tp" style="margin-bottom:10px">${[['','Semua'],['closed','Closed'],['fu','Follow-up'],['pledge','Pledge']].map(([k,t])=>`<button data-v="${k}" class="${tapis===k?'on':''}">${t} (${k?all.filter(o=>(o.e.status||'pledge')===k).length:all.length})</button>`).join('')}</div>
+    <div id="pl"></div>
+    <button class="btn-primary" style="width:100%" onclick="go('#/apa/kes/${h.CUR_M}/baru')">+ Tambah Pelanggan</button>`;
+  const draw = () => {
+    const q = cari.toLowerCase().replace(/[-\s]/g,'');
+    const L = all.filter(o=>(!tapis || (o.e.status||'pledge')===tapis) &&
+      (!q || [o.e.nama,o.e.ic,o.e.tel,o.e.polisi].join(' ').toLowerCase().replace(/[-\s]/g,'').includes(q)));
+    $('#pl').innerHTML = L.length ? L.map(o=>`<div class="card agent" style="padding:10px 14px" onclick="KLIEN.open(${o.y},${o.m},'${o.e.id}')">
+        <div class="grow"><b>${esc(o.e.nama)}</b>
+          <div class="small muted">${[o.e.produk, o.e.polisi&&('Polisi '+o.e.polisi), o.e.tel].filter(Boolean).map(esc).join(' · ')}</div>
+          <div class="small muted">${h.BLN[o.m-1]} ${o.y}${h.num(o.e.achieve)?' · <b style="color:var(--S)">'+h.RM(o.e.achieve)+'</b>':''}${(o.e.fail||[]).length?' · 📄'+o.e.fail.length:''}</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="badge ${o.e.status==='closed'?'S':''}">${ST[o.e.status]||'Pledge'}</span>
+          ${o.e.tel?`<a class="btn btn-sm" target="_blank" href="https://wa.me/${esc(waNum(o.e.tel))}" onclick="event.stopPropagation()">💬</a>`:''}</div></div>`).join('')
+      : `<div class="card empty muted">${all.length?'Tiada padanan.':'Belum ada pelanggan. Tekan + Tambah Pelanggan.'}</div>`;
+  };
+  draw();
+  const ci=$('#cari'); ci.oninput=()=>{ cari=ci.value; draw(); };
+  document.querySelectorAll('#tp button').forEach(b=>b.onclick=()=>{ tapis=b.dataset.v; document.querySelectorAll('#tp button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
+}
+
+window.KLIEN = { switchHTML, vPelanggan, vKes, vDue, dueHTML, open, dues, PRODUK, POTONGAN, bdayHTML, vHariJadi, vWish, birthdays };
 })();
