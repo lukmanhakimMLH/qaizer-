@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Taklimat Pemulihan Kewangan</title>
+<meta name="claude:search" content="Rangka sistem untuk mengurus permohonan taklimat pemulihan kewangan. Pengguna merekod jabatan dan PIC, menanda dah call, dah email dan follow up, kemudian mengesahkan tarikh taklimat atau merekod penolakan. Lima halaman berwarna di atas latar biru gelap. Juga dikenali sebagai tracker, pipeline atau CRM taklimat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#141f49;--field:#0b1433;--line:#33407a;--ink:#fff;--soft:#b9c3ea;--navy:#0b1433;
+--mohon:#3b4fd8;--emel:#4fc1c6;--follow:#f7e463;--terima:#9bd873;--tolak:#f0593f;--c:var(--mohon);--on:#0b1433}
+body[data-p=mohon]{--c:var(--mohon);--on:#fff}body[data-p=emel]{--c:var(--emel)}body[data-p=follow]{--c:var(--follow)}
+body[data-p=terima]{--c:var(--terima)}body[data-p=tolak]{--c:var(--tolak)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0}
+p{margin:0}.soft{color:var(--soft)}small{font-size:14px}
+.wrap{width:min(1240px,100%);margin:auto;padding-inline:max(16px,2.5vw)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:20px}
+header h1{font-size:clamp(22px,3vw,30px)}
+input,textarea,select{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid #6573b5;border-radius:6px}
+textarea{resize:vertical;display:block}
+label{display:block;font-weight:500;font-size:15px}label>:is(input,textarea,select){margin-top:5px;font-weight:400;font-size:16px}
+button,.btn{font:700 15px/1.2 "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:6px;border:1px solid #6573b5;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:#fff}
+.go{background:var(--c);color:var(--on);border-color:var(--c)}
+.yes{background:var(--terima);color:var(--navy);border-color:var(--terima)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* aliran = navigasi */
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav a{color:var(--navy);text-decoration:none;padding:18px clamp(8px,2vw,28px) 16px;display:grid;gap:4px;align-content:end;min-height:clamp(120px,17vw,190px);background:var(--k)}
+nav a:first-child{color:#fff}
+nav .num{font-size:clamp(38px,7.5vw,92px);line-height:.9}
+nav b{font-size:clamp(13px,1.5vw,18px);line-height:1.2}
+nav span{font-size:14px;line-height:1.3}
+nav a:focus-visible{outline-color:var(--navy);outline-offset:-6px}nav a:first-child:focus-visible{outline-color:#fff}
+nav a:not([aria-current]){box-shadow:inset 0 -12px 0 var(--bg)}
+.head{background:var(--c);color:var(--on);padding-block:26px}
+.head .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.head h2{font-size:clamp(28px,4.4vw,46px)}.head p{margin-top:6px;max-width:62ch}
+.head input{width:min(320px,100%);background:#fff;color:var(--navy);border-color:var(--navy)}.head input::placeholder{color:#4a5480}
+main{padding-block:28px 48px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border-radius:10px;padding:22px}.panel h3{font-size:22px;margin-bottom:16px}
+.form{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.form .w{grid-column:1/-1}
+.list{display:grid;gap:12px}.list>h3{font-size:22px;margin-bottom:2px}.list>h3:not(:first-child){margin-top:18px}
+.item{background:var(--panel);border-radius:10px;padding:18px 20px;display:grid;gap:10px}
+.item.sel{outline:2px solid var(--c)}
+.name{all:unset;cursor:pointer;font:800 20px/1.2 "Red Hat Display",system-ui,sans-serif;overflow-wrap:anywhere}
+.name:hover{text-decoration:underline;text-underline-offset:4px}.name:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--soft)}.meta span,.meta a{overflow-wrap:anywhere}.meta a{color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.row{grid-template-columns:128px minmax(0,1fr) auto;gap:8px 22px;align-items:center}
+.day{align-self:stretch;display:grid;align-content:center}.day .num{font-size:44px;line-height:.95;color:var(--c)}.day small{color:var(--soft)}
+.late .num,.late small{color:#ff8a73}
+.row .acts{justify-content:flex-end;margin:0;max-width:250px}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps li{border-top:5px solid var(--k);padding-top:6px;font-size:14px;line-height:1.35}.steps b{display:block}
+.empty{border:2px dashed var(--line);border-radius:10px;padding:36px 20px;text-align:center;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding-block:20px 90px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+dialog{color:var(--ink);background:var(--panel);border:0;border-radius:12px;padding:26px;width:min(560px,calc(100vw - 24px));max-height:90vh;overflow:auto}
+dialog::backdrop{background:#040818cc}dialog h3{font-size:26px;margin-bottom:6px;overflow-wrap:anywhere}dialog .form{margin-top:18px}
+dialog .acts{margin-top:20px;justify-content:flex-end}
+.log{list-style:none;padding:0;margin:18px 0 0}.log li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:var(--navy);border-radius:8px;padding:8px 8px 8px 18px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:5;font-weight:500}
+#toast button{color:var(--navy);border-color:var(--navy)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:96px minmax(0,1fr)}.row .acts{grid-column:1/-1;justify-content:flex-start;max-width:none}nav span:not(.num){display:none}}
+@media(max-width:480px){nav a{padding-inline:7px;min-height:112px}nav b{overflow-wrap:normal;letter-spacing:-.02em}.form{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.item,.panel{padding:16px}.row{grid-template-columns:76px minmax(0,1fr)}}
+</style></head><body data-p="mohon">
+<header><div class="wrap"><h1>Taklimat Pemulihan Kewangan</h1><button id="baru">+ Mohon taklimat baru</button></div></header>
+<nav id="nav" aria-label="Aliran taklimat"></nav>
+<section class="head"><div class="wrap"><div><h2 id="tajuk"></h2><p id="arah"></p></div><input id="cari" type="search" placeholder="Cari jabatan atau PIC" aria-label="Cari jabatan atau PIC"></div></section>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap"><small class="soft">Rangka percubaan. Rekod disimpan dalam pelayar ini sahaja. <span id="contoh">Rekod yang dipaparkan ialah contoh.</span></small><div class="acts"><button id="salin">Salin semua ke Excel</button><button id="kosong">Kosongkan rekod</button></div></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Batal</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={
+ mohon:['Mohon','Perlu di-call','Mohon taklimat','Daftar jabatan, call PIC, kemudian tekan Dah call untuk ke halaman email.'],
+ emel:['Email','Dah call, perlu email','Hantar email','Semak draf, hantar kepada PIC, kemudian tekan Dah email untuk ke follow up.'],
+ follow:['Follow up','Tunggu jawapan','Follow up','Hubungi ikut tarikh. Rekod terima, tolak, atau tetapkan tarikh follow up seterusnya.'],
+ terima:['Terima','Tarikh taklimat disahkan','Terima taklimat','Bila, di mana, dan siapa yang perlu dihubungi untuk setiap taklimat.'],
+ tolak:['Ditolak','Tidak berminat buat masa ini','Permohonan ditolak','Sebab penolakan disimpan. Buka semula jika jabatan berubah fikiran.']};
+const B='Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis'.split(' '),H='Ahad Isnin Selasa Rabu Khamis Jumaat Sabtu'.split(' ');
+const D=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date;d.setDate(d.getDate()+n);return iso(d)},today=()=>plus(0);
+const kerja=n=>{const d=new Date;while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return iso(d)};
+const fmt=s=>s?D(s).getDate()+' '+B[D(s).getMonth()]+' '+D(s).getFullYear():'-';
+const beza=s=>Math.round((D(s)-D(today()))/864e5);
+const bila=s=>{const n=beza(s);return n==0?'Hari ini':n==1?'Esok':n<0?`Lewat ${-n} hari`:`${n} hari lagi`};
+const jam=t=>{if(!t)return'Masa belum ditetapkan';let[h,m]=t.split(':');h=+h;return(h%12||12)+'.'+m+(h<12?' pagi':h<13?' tengah hari':h<19?' petang':' malam')};
+const contoh=()=>{
+ const R=(stage,jabatan,pic,tel,email,nota,x={})=>{const r={id:crypto.randomUUID?.()||'r'+Math.random(),stage,jabatan,pic,tel,email,nota,tMohon:plus(-14),...x};
+  r.log=[[r.tMohon,'Permohonan didaftarkan'],r.tCall&&[r.tCall,'Dah call'],r.tEmel&&[r.tEmel,'Dah email'],r.tTaklimat&&[plus(-1),'Terima taklimat'],r.tTolak&&[r.tTolak,'Ditolak: '+r.sebab]].filter(Boolean);return r};
+ return[
+ R('mohon','Jabatan Sumber Manusia','Nurul Aisyah','03-5550 0142','nurul@example.com','Sesuai call sebelah pagi.',{tMohon:plus(-1)}),
+ R('mohon','Unit Audit Dalam','Farid Hamzah','03-5550 0177','farid@example.com','',{tMohon:today()}),
+ R('mohon','Bahagian Latihan','Siti Mariam','03-5550 0119','mariam@example.com','Minta slot selepas mesyuarat bulanan.',{tMohon:today()}),
+ R('emel','Jabatan Perolehan','Azman Yusof','03-5550 0163','azman@example.com','Minta surat rasmi melalui email.',{tCall:today()}),
+ R('emel','Bahagian Khidmat Pengurusan','Lim Wei Ling','03-5550 0128','weiling@example.com','',{tCall:plus(-1)}),
+ R('follow','Jabatan Kejuruteraan Awam','Hafiz Rahman','03-5550 0135','hafiz@example.com','Perlu kelulusan ketua jabatan.',{tCall:plus(-9),tEmel:plus(-8),tFollow:plus(-2)}),
+ R('follow','Jabatan Teknologi Maklumat','Priya Nair','03-5550 0151','priya@example.com','Berminat, sedang cari tarikh.',{tCall:plus(-5),tEmel:plus(-4),tFollow:today()}),
+ R('follow','Bahagian Perancangan','Zulkifli Osman','03-5550 0184','zul@example.com','',{tCall:plus(-3),tEmel:plus(-2),tFollow:plus(3)}),
+ R('terima','Jabatan Pembangunan Komuniti','Rohana Idris','03-5550 0196','rohana@example.com','Sediakan projektor.',{tCall:plus(-10),tEmel:plus(-9),tFollow:plus(-3),tTaklimat:kerja(5),masa:'09:30',tempat:'Bilik Mesyuarat Utama, Aras 3',peserta:'40'}),
+ R('terima','Unit Komunikasi Korporat','Daniel Wong','03-5550 0107','daniel@example.com','',{tCall:plus(-8),tEmel:plus(-7),tFollow:plus(-2),tTaklimat:kerja(9),masa:'14:30',tempat:'Dalam talian',peserta:'25'}),
+ R('tolak','Bahagian Aset','Kamal Ariffin','03-5550 0170','kamal@example.com','Boleh cuba semula suku tahun depan.',{tCall:plus(-12),tEmel:plus(-11),tFollow:plus(-6),tTolak:plus(-6),sebab:'Jadual jabatan penuh'})]};
+const KEY='taklimat-v1';let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+S??={rec:contoh(),contoh:true,draft:{},from:'',unit:''};
+let page='mohon',q='',sel=null,prev=null,tm;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const get=id=>S.rec.find(r=>r.id==id);
+const ada=r=>(r.jabatan+' '+r.pic).toLowerCase().includes(q.toLowerCase());
+const senarai=(p,k)=>S.rec.filter(r=>r.stage==p&&ada(r)).sort((a,b)=>String(a[k]).localeCompare(String(b[k])));
+const ubah=(msg,fn)=>{prev=JSON.stringify(S.rec);fn();save();draw();toast(msg,true)};
+const toast=(m,u)=>{$('toast').firstElementChild.textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,8000)};
+const act=(a,r,t,c='')=>`<button data-a="${a}" data-id="${esc(r.id)}" class="${c}">${t}</button>`;
+const nama=r=>`<button class="name" data-a="butir" data-id="${esc(r.id)}">${esc(r.jabatan)}</button>`;
+const meta=r=>`<div class="meta"><span>${esc(r.pic)}</span>${r.tel?`<a href="tel:${esc(r.tel.replace(/[^\d+]/g,''))}">${esc(r.tel)}</a>`:''}<span>${esc(r.email)}</span></div>`;
+const nota=r=>r.nota?`<p>${esc(r.nota)}</p>`:'';
+const kosong=t=>`<p class="empty">${q?'Tiada padanan untuk carian ini.':t}</p>`;
+const draf=r=>r.body??`Assalamualaikum dan salam sejahtera,
+
+${r.pic},
+
+Merujuk panggilan telefon kami pada ${fmt(r.tCall)}, kami ingin memohon untuk mengadakan Taklimat Pemulihan Kewangan kepada warga ${r.jabatan}.
+
+Mohon maklumkan tarikh, masa dan tempat yang sesuai, serta anggaran bilangan peserta.
+
+Kerjasama tuan/puan amat dihargai. Terima kasih.
+
+${S.from||'(nama anda)'}
+${S.unit||'(unit atau organisasi anda)'}`;
+const subjek=r=>'Permohonan Taklimat Pemulihan Kewangan: '+r.jabatan;
+const V={
+ mohon(){const l=senarai('mohon','tMohon'),d=S.draft,f=(k,t,y,x='')=>`<label class="${/jab|nota/.test(k)?'w':''}">${t}<input id="m-${k}" type="${y}" value="${esc(d[k])}" ${x}></label>`;
+  return`<div class="two"><form class="panel" id="borang"><h3>Permohonan baru</h3><div class="form">${f('jabatan','Nama jabatan','text','required')}${f('pic','Nama PIC','text','required')}${f('tel','No. telefon','tel')}<label class="w">Email PIC<input id="m-email" type="email" required value="${esc(d.email)}"></label><label class="w">Nota<textarea id="m-nota" rows="3">${esc(d.nota)}</textarea></label><button class="go w">Simpan permohonan</button></div></form>
+  <div class="list"><h3>Perlu di-call</h3>${l.map(r=>`<article class="item">${nama(r)}${meta(r)}${nota(r)}<small class="soft">Didaftar ${fmt(r.tMohon)}${r.cuba?`, ${r.cuba} kali tidak berjawab`:''}</small><div class="acts">${act('call',r,'Dah call','go')}${act('takjawab',r,'Tak berjawab')}${act('tolak',r,'Tolak')}</div></article>`).join('')||kosong('Semua jabatan dah di-call. Tambah permohonan baru di borang.')}</div></div>`},
+ emel(){const l=senarai('emel','tCall'),r=l.find(x=>x.id==sel)||l[0];if(!r)return kosong('Tiada email tertunggak. Tekan Dah call di halaman Mohon dahulu.');
+  return`<div class="two"><div class="list"><h3>Perlu di-email</h3>${l.map(x=>`<article class="item ${x==r?'sel':''}">${nama(x)}${meta(x)}${nota(x)}<small class="soft">Dah call ${fmt(x.tCall)}</small><div class="acts">${act('emel',x,'Dah email','go')}${x==r?'':act('pilih',x,'Lihat draf')}</div></article>`).join('')}</div>
+  <div class="panel"><h3>Draf untuk ${esc(r.jabatan)}</h3><div class="form"><label>Nama pengirim<input id="e-from" value="${esc(S.from)}"></label><label>Unit atau organisasi<input id="e-unit" value="${esc(S.unit)}"></label><p class="w"><span class="soft">Kepada:</span> ${esc(r.email)}<br><span class="soft">Subjek:</span> ${esc(subjek(r))}</p><label class="w">Isi email<textarea id="e-body" data-id="${esc(r.id)}" rows="16">${esc(draf(r))}</textarea></label></div><div class="acts" style="margin-top:14px"><button data-a="salinemel" data-id="${esc(r.id)}">Salin email</button><a class="btn" id="e-buka" href="${mail(r)}">Buka aplikasi email</a></div></div></div>`},
+ follow(){const l=senarai('follow','tFollow'),g=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(r=>{const d=D(r.tFollow);return`<article class="item row"><div class="day ${beza(r.tFollow)<0?'late':''}"><span class="num">${d.getDate()}</span><span>${B[d.getMonth()]} ${d.getFullYear()}</span><small>${bila(r.tFollow)}</small></div><div>${nama(r)}${meta(r)}${nota(r)}<small class="soft">Call ${fmt(r.tCall)}, email ${fmt(r.tEmel)}${r.kali?`, follow up ${r.kali} kali`:''}</small></div><div class="acts">${act('terima',r,'Terima','yes')}${act('tolak',r,'Tolak')}${act('lagi',r,'Follow up lagi')}</div></article>`}).join(''):'';
+  return`<div class="list">${g('Perlu dihubungi sekarang',l.filter(r=>beza(r.tFollow)<=0))+g('Akan datang',l.filter(r=>beza(r.tFollow)>0))||kosong('Tiada follow up. Rekod masuk ke sini selepas anda tekan Dah email.')}</div>`},
+ terima(){const l=senarai('terima','tTaklimat'),g=(t,a)=>a.length?`<h3>${t}</h3>`+a.map(r=>{const d=D(r.tTaklimat);return`<article class="item row"><div class="day"><span class="num">${d.getDate()}</span><span>${B[d.getMonth()]} ${d.getFullYear()}</span><small>${H[d.getDay()]}</small></div><div>${nama(r)}<p><b>${jam(r.masa)}</b>, ${esc(r.tempat||'tempat belum ditetapkan')}${r.peserta?`, ${esc(r.peserta)} peserta`:''}</p>${meta(r)}${nota(r)}<ol class="steps">${[['Call',r.tCall,'mohon'],['Email',r.tEmel,'emel'],['Follow up',r.tFollow,'follow'],['Taklimat',r.tTaklimat,'terima']].map(([t,x,k])=>`<li style="--k:var(--${k})"><b>${t}</b>${fmt(x)}</li>`).join('')}</ol></div><div class="acts">${r.selesai?act('belum',r,'Tanda belum selesai'):act('selesai',r,'Taklimat selesai','go')+act('jadual',r,'Ubah tarikh')}</div></article>`}).join(''):'';
+  return`<div class="list">${g('Taklimat akan datang',l.filter(r=>!r.selesai))+g('Selesai',l.filter(r=>r.selesai))||kosong('Belum ada taklimat disahkan. Tekan Terima di halaman Follow up.')}</div>`},
+ tolak(){return`<div class="list">${senarai('tolak','tTolak').reverse().map(r=>`<article class="item row"><div class="day"><span class="num">${D(r.tTolak).getDate()}</span><span>${B[D(r.tTolak).getMonth()]} ${D(r.tTolak).getFullYear()}</span><small>Tarikh ditolak</small></div><div>${nama(r)}<p><b>Sebab:</b> ${esc(r.sebab)}</p>${meta(r)}${nota(r)}</div><div class="acts">${act('semula',r,'Buka semula')}</div></article>`).join('')||kosong('Tiada permohonan ditolak.')}</div>`}};
+const mail=r=>esc(`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(subjek(r))}&body=${encodeURIComponent(draf(r).replace(/\n/g,'\r\n'))}`);
+const draw=()=>{document.body.dataset.p=page;
+ $('nav').innerHTML=Object.entries(P).map(([k,v])=>`<a href="#${k}" style="--k:var(--${k})" ${k==page?'aria-current="page"':''}><span class="num">${S.rec.filter(r=>r.stage==k).length}</span><b>${v[0]}</b><span>${v[1]}</span></a>`).join('');
+ $('tajuk').textContent=P[page][2];$('arah').textContent=P[page][3];$('main').innerHTML=V[page]();$('contoh').hidden=!S.contoh};
+const pergi=()=>{const h=location.hash.slice(1);page=P[h]?h:"mohon";draw();scrollTo(0,0)};
+/* dialog umum: medan = [kunci,label,jenis,nilai,wajib,pilihan] */
+const ask=(t,sub,F,ok,cb)=>{const g=$('dlg');g.innerHTML=`<form><h3 id="dt">${esc(t)}</h3><p class="soft">${esc(sub)}</p><div class="form">${F.map(([k,l,y,v,w,o])=>`<label class="${/date|time|number/.test(y)?'':'w'}">${l}${y=='area'?`<textarea id="d-${k}" rows="3">${esc(v)}</textarea>`:y=='pilih'?`<select id="d-${k}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id="d-${k}" type="${y}" value="${esc(v)}" ${w?'required':''} ${y=='number'?'min="1"':''}>`}</label>`).join('')}</div><div class="acts"><button type="button" data-x>Tutup</button><button class="go">${ok}</button></div></form>`;
+ g.firstChild.onsubmit=e=>{e.preventDefault();const o={};F.forEach(([k])=>o[k]=$('d-'+k).value.trim());g.close();cb(o)};g.showModal()};
+const N=r=>['nota','Nota','area',r.nota];
+const jadualF=r=>[['tTaklimat','Tarikh taklimat','date',r.tTaklimat||kerja(7),1],['masa','Masa','time',r.masa||'09:00',1],['tempat','Tempat','text',r.tempat,1],['peserta','Anggaran peserta','number',r.peserta],N(r)];
+const A={
+ call:r=>ask('Dah call',r.jabatan,[['tCall','Tarikh call','date',today(),1],N(r)],'Simpan dan ke email',o=>{ubah('Dipindahkan ke Email.',()=>{Object.assign(r,o,{stage:'emel'});r.log.push([o.tCall,'Dah call']);sel=r.id});location.hash='emel'}),
+ takjawab:r=>ubah('Panggilan tidak berjawab direkodkan.',()=>{r.cuba=(r.cuba||0)+1;r.log.push([today(),'Call tidak berjawab'])}),
+ pilih:r=>{sel=r.id;draw()},
+ emel:r=>ask('Dah email',r.jabatan,[['tEmel','Tarikh email','date',today(),1],['tFollow','Tarikh follow up','date',kerja(3),1],N(r)],'Simpan dan ke follow up',o=>{ubah('Dipindahkan ke Follow up.',()=>{Object.assign(r,o,{stage:'follow'});r.log.push([o.tEmel,'Dah email'])});location.hash='follow'}),
+ lagi:r=>ask('Follow up lagi',r.jabatan,[['tFollow','Follow up seterusnya','date',kerja(3),1],N(r)],'Simpan tarikh',o=>ubah('Tarikh follow up dikemas kini.',()=>{Object.assign(r,o);r.kali=(r.kali||0)+1;r.log.push([today(),'Follow up dibuat, seterusnya '+fmt(o.tFollow)])})),
+ terima:r=>ask('Terima taklimat',r.jabatan,jadualF(r),'Sahkan taklimat',o=>{ubah('Taklimat disahkan.',()=>{Object.assign(r,o,{stage:"terima"});if(beza(r.tFollow)>0)r.tFollow=today();r.log.push([today(),'Terima taklimat pada '+fmt(o.tTaklimat)])});location.hash='terima'}),
+ jadual:r=>ask('Ubah tarikh taklimat',r.jabatan,jadualF(r),'Simpan',o=>ubah('Jadual dikemas kini.',()=>{Object.assign(r,o);r.log.push([today(),'Jadual taklimat: '+fmt(o.tTaklimat)])})),
+ selesai:r=>ubah('Taklimat ditanda selesai.',()=>{r.selesai=true;r.log.push([today(),'Taklimat selesai'])}),
+ belum:r=>ubah('Taklimat dibuka semula.',()=>{r.selesai=false;r.log.push([today(),'Ditanda belum selesai'])}),
+ tolak:r=>ask('Tolak permohonan',r.jabatan,[['tTolak','Tarikh ditolak','date',today(),1],['sebab','Sebab','pilih','',1,['Tidak berminat','Jadual jabatan penuh','Pernah terima taklimat','Tiada kelulusan ketua jabatan','Tiada maklum balas','Lain-lain (tulis di nota)']],N(r)],'Simpan penolakan',o=>{ubah('Dipindahkan ke Ditolak.',()=>{Object.assign(r,o,{stage:'tolak'});r.log.push([o.tTolak,'Ditolak: '+o.sebab])});location.hash='tolak'}),
+ semula:r=>ask('Buka semula',r.jabatan+(r.tEmel?' akan kembali ke Follow up.':' akan kembali ke Mohon.'),r.tEmel?[['tFollow','Tarikh follow up','date',kerja(3),1],N(r)]:[N(r)],'Buka semula',o=>{const s=r.tEmel?'follow':'mohon';ubah('Permohonan dibuka semula.',()=>{Object.assign(r,o,{stage:s});r.log.push([today(),'Permohonan dibuka semula'])});location.hash=s}),
+ butir:r=>{const g=$('dlg');g.innerHTML=`<h3 id="dt">${esc(r.jabatan)}</h3>${meta(r)}${nota(r)}<ol class="log">${r.log.map(([d,t])=>`<li><span class="soft">${fmt(d)}</span><span>${esc(t)}</span></li>`).join('')}</ol><div class="acts">${act('padam',r,'Padam')}${act('edit',r,'Edit maklumat')}<button class="go" data-x>Tutup</button></div>`;g.showModal()},
+ edit:r=>{$('dlg').close();ask('Edit maklumat',r.jabatan,[['jabatan','Nama jabatan','text',r.jabatan,1],['pic','Nama PIC','text',r.pic,1],['tel','No. telefon','tel',r.tel],['email','Email PIC','email',r.email,1],N(r)],'Simpan',o=>ubah('Maklumat dikemas kini.',()=>Object.assign(r,o)))},
+ padam:r=>{$('dlg').close();ubah('Rekod dipadam.',()=>S.rec=S.rec.filter(x=>x!=r))},
+ salinemel:r=>salin(`Kepada: ${r.email}\nSubjek: ${subjek(r)}\n\n${draf(r)}`,'Email disalin.')};
+const salin=(t,m)=>{try{navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Pelayar tidak benarkan salin.'))}catch{toast('Pelayar tidak benarkan salin.')}};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](get(b.dataset.id));else if(e.target.closest('[data-x]'))$('dlg').close()});
+$('main').addEventListener('submit',e=>{e.preventDefault();const o={};for(const k of['jabatan','pic','tel','email','nota'])o[k]=$('m-'+k).value.trim();
+ ubah('Permohonan disimpan. Sedia untuk di-call.',()=>{S.rec.push({id:'r'+Date.now(),stage:'mohon',...o,tMohon:today(),log:[[today(),'Permohonan didaftarkan']]});S.draft={}})});
+$('main').addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('m-'))S.draft[i.slice(2)]=e.target.value;
+ else{const b=$('e-body'),r=get(b.dataset.id);if(i=='e-body')r.body=b.value;else{S[i.slice(2)]=e.target.value;b.value=draf(r)}$('e-buka').setAttribute('href',`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(subjek(r))}&body=${encodeURIComponent(b.value.replace(/\n/g,'\r\n'))}`)}save()});
+$('cari').oninput=e=>{q=e.target.value;$('main').innerHTML=V[page]()};
+$('baru').onclick=()=>{page='mohon';if(location.hash!='#mohon')location.hash='mohon';draw();$('m-jabatan').focus()};
+$('undo').onclick=()=>{S.rec=JSON.parse(prev);save();draw();$('toast').hidden=true};
+$('kosong').onclick=()=>{ubah('Semua rekod dikosongkan.',()=>{S.rec=[];S.contoh=false})};
+$('salin').onclick=()=>{const c=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v};
+ salin([['Status','Jabatan','PIC','Telefon','Email','Nota','Tarikh call','Tarikh email','Tarikh follow up','Tarikh taklimat','Masa','Tempat','Peserta','Tarikh ditolak','Sebab'],...S.rec.map(r=>[P[r.stage][0],r.jabatan,r.pic,r.tel,r.email,r.nota,r.tCall,r.tEmel,r.tFollow,r.tTaklimat,r.masa,r.tempat,r.peserta,r.tTolak,r.sebab])].map(x=>x.map(c).join('\t')).join('\n'),'Disalin. Tampal dalam Excel.')};
+addEventListener('hashchange',pergi);pergi();
+}</script></body></html>
